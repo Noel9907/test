@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sign up — Create account & API keys</title>
+    <style>
+      :root {
+        --bg: #0f1724;
+        --card: #0b1220;
+        --muted: #9aa6bf;
+        --accent: #7c3aed;
+        --success: #16a34a;
+        --danger: #ef4444;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial;
+      }
+      body {
+        background: linear-gradient(180deg, #071029 0%, #071a2b 100%);
+        color: #e6eef8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        width: 100%;
+        max-width: 720px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 28px;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 20px;
+      }
+      p.lead {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 18px;
+      }
+      .left {
+        min-width: 0;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+      .input,
+      button,
+      textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        background: transparent;
+        color: inherit;
+        font-size: 14px;
+      }
+      .input:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+        border-color: rgba(124, 58, 237, 0.7);
+      }
+      .help {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .btn {
+        background: linear-gradient(90deg, var(--accent), #5b21b6);
+        border: none;
+        color: white;
+        padding: 12px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .right {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.02);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .result {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.02);
+        font-size: 14px;
+      }
+
+      /* UPDATED: API Keys section */
+      .keys {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .key {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        font-family: monospace;
+        font-size: 11px;
+        word-break: break-all;
+        line-height: 1.4;
+      }
+      .keys .btn {
+        width: 100%;
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+
+      .tiny {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: #e6eef8;
+      }
+      .error {
+        color: var(--danger);
+      }
+      .success {
+        color: var(--success);
+      }
+      @media (max-width: 800px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+        .right {
+          order: 2;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" role="main">
+      <h1>Create an account (POST /v1/signup)</h1>
+      <p class="lead">
+        Create a new user and receive API keys. No authentication required.
+        We'll validate email and phone (E.164).
+      </p>
+
+      <form id="signupForm" autocomplete="off">
+        <div class="left">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            class="input"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            required
+          />
+          <div class="help">
+            Use a real email so you can retrieve account details later.
+          </div>
+
+          <div style="height: 12px"></div>
+
+          <label for="phone">Phone (E.164)</label>
+          <input
+            id="phone"
+            class="input"
+            name="phone"
+            type="tel"
+            placeholder="+15551234567"
+            required
+          />
+          <div class="help">
+            Phone must start with +, include country code, and be 10–16
+            characters total (example: +15551234567).
+          </div>
+
+          <div style="height: 18px"></div>
+
+          <button class="btn" id="submitBtn" type="submit">
+            Create account
+          </button>
+        </div>
+
+        <aside class="right">
+          <div><strong>Request</strong></div>
+          <pre
+            class="tiny"
+            style="
+              margin: 8px 0;
+              padding: 8px;
+              border-radius: 6px;
+              background: rgba(0, 0, 0, 0.12);
+            "
+          >
+Content-Type: application/json
+{
+  "email": "you@example.com",
+  "phone": "+15551234567"
+}</pre
+          >
+
+          <div class="result" id="statusArea">
+            <div class="tiny muted">No request yet</div>
+          </div>
+
+          <div id="apiArea" style="display: none; margin-top: 10px">
+            <div class="tiny">
+              API keys (store securely — won't be shown again)
+            </div>
+
+            <div style="margin-top: 10px">
+              <div class="tiny muted" style="margin-bottom: 4px">Live Key:</div>
+              <div class="keys">
+                <div class="key" id="liveKey">—</div>
+                <button class="btn" id="copyLive" type="button">
+                  Copy Live Key
+                </button>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px">
+              <div class="tiny muted" style="margin-bottom: 4px">Test Key:</div>
+              <div class="keys">
+                <div class="key" id="testKey">—</div>
+                <button class="btn" id="copyTest" type="button">
+                  Copy Test Key
+                </button>
+              </div>
+            </div>
+
+            <div style="height: 14px"></div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn" id="downloadJson" type="button">
+                Download JSON
+              </button>
+              <button class="btn" id="doneBtn" type="button">Done</button>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </div>
+
+    <div id="toast" class="toast" style="display: none"></div>
+
+    <script>
+      // Client-side validation helpers
+      const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      // Phone rules: starts with +, digits total between 9 and 15 (digits only) -> total length 10-16 with +
+      const e164Regex = /^\+[1-9]\d{8,14}$/;
+
+      const form = document.getElementById("signupForm");
+      const emailEl = document.getElementById("email");
+      const phoneEl = document.getElementById("phone");
+      const submitBtn = document.getElementById("submitBtn");
+      const statusArea = document.getElementById("statusArea");
+      const apiArea = document.getElementById("apiArea");
+      const liveKeyEl = document.getElementById("liveKey");
+      const testKeyEl = document.getElementById("testKey");
+      const copyLive = document.getElementById("copyLive");
+      const copyTest = document.getElementById("copyTest");
+      const downloadJson = document.getElementById("downloadJson");
+      const doneBtn = document.getElementById("doneBtn");
+      const toast = document.getElementById("toast");
+
+      function showToast(msg, timeout = 3000) {
+        toast.textContent = msg;
+        toast.style.display = "block";
+        setTimeout(() => (toast.style.display = "none"), timeout);
+      }
+
+      function setStatus(html) {
+        statusArea.innerHTML = html;
+      }
+
+      function validate(email, phone) {
+        const errors = [];
+        if (!email || !emailRegex.test(email))
+          errors.push("Please enter a valid email.");
+        if (!phone || !e164Regex.test(phone))
+          errors.push("Phone must be in E.164 format (e.g., +15551234567).");
+        return errors;
+      }
+
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        apiArea.style.display = "none";
+        liveKeyEl.textContent = "—";
+        testKeyEl.textContent = "—";
+
+        const email = emailEl.value.trim();
+        const phone = phoneEl.value.trim();
+        const errors = validate(email, phone);
+        if (errors.length) {
+          setStatus(
+            '<div class="error">' +
+              errors.map((e) => `<div>${e}</div>`).join("") +
+              "</div>"
+          );
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating...";
+        setStatus(
+          '<div class="tiny muted">Sending request to <code>/v1/signup</code> — please wait</div>'
+        );
+
+        try {
+          const res = await fetch(
+            "https://api-production-298e.up.railway.app/v1/signup",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, phone }),
+            }
+          );
+
+          const data = await res.json().catch(() => null);
+
+          if (res.status === 201 && data && data.success) {
+            setStatus(`<div class="success">${escapeHtml(
+              data.message || "Account created"
+            )}</div>
+            <div class="tiny muted" style="margin-top:6px">User id: <code>${escapeHtml(
+              data.user.id || "—"
+            )}</code></div>`);
+
+            // show keys
+            liveKeyEl.textContent =
+              data.apiKeys && data.apiKeys.live ? data.apiKeys.live : "—";
+            testKeyEl.textContent =
+              data.apiKeys && data.apiKeys.test ? data.apiKeys.test : "—";
+            apiArea.style.display = "block";
+
+            // Wire up download
+            downloadJson.onclick = () => {
+              const blob = new Blob([JSON.stringify(data, null, 2)], {
+                type: "application/json",
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "signup-result.json";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+            };
+
+            showToast("Account created — save your API keys now!");
+          } else if (res.status === 409) {
+            const msg =
+              data && data.message
+                ? data.message
+                : "An account with this email already exists";
+            setStatus(`<div class="error">Conflict — ${escapeHtml(msg)}</div>`);
+          } else if (res.status === 400) {
+            const details = data && data.details ? data.details : null;
+            if (details && Array.isArray(details)) {
+              setStatus(
+                '<div class="error">Invalid signup data:<ul>' +
+                  details
+                    .map(
+                      (d) =>
+                        `<li>${escapeHtml(d.message || JSON.stringify(d))}</li>`
+                    )
+                    .join("") +
+                  "</ul></div>"
+              );
+            } else {
+              setStatus(
+                '<div class="error">Bad request — invalid signup data</div>'
+              );
+            }
+          } else {
+            const errMsg =
+              data && (data.message || data.error)
+                ? data.message || data.error
+                : `HTTP ${res.status}`;
+            setStatus(
+              `<div class="error">Unexpected error — ${escapeHtml(
+                errMsg
+              )}</div>`
+            );
+          }
+        } catch (err) {
+          console.error(err);
+          setStatus(
+            '<div class="error">Network error. Could not reach the signup endpoint.</div>'
+          );
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create account";
+        }
+      });
+
+      // copy buttons
+      copyLive.addEventListener("click", () =>
+        copyToClipboard(liveKeyEl.textContent)
+      );
+      copyTest.addEventListener("click", () =>
+        copyToClipboard(testKeyEl.textContent)
+      );
+      doneBtn.addEventListener("click", () => {
+        apiArea.style.display = "none";
+        setStatus(
+          '<div class="tiny muted">You can sign up another account if you wish.</div>'
+        );
+      });
+
+      async function copyToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Copied to clipboard");
+        } catch (e) {
+          showToast("Copy failed — select and copy manually");
+        }
+      }
+
+      function escapeHtml(s) {
+        if (!s) return "";
+        return String(s).replace(
+          /[&"'<>]/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              '"': "&quot;",
+              "'": "&#39;",
+              "<": "&lt;",
+              ">": "&gt;",
+            }[c])
+        );
+      }
+    </script>
+  </body>
+</html>
